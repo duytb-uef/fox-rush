@@ -29,6 +29,10 @@ kbd{padding:4px 10px;border:2px solid #c2a7d7;box-shadow:0 3px #816395;border-ra
 .touch,[hidden]{display:none}
 @media(pointer:coarse),(max-width:650px){.touch{display:inline}.keys{display:none}.badge,header button{height:39px;font-size:15px;padding:0 8px;gap:6px}aside{gap:6px}h1{width:min(91vw,94vh)}p{max-width:90%}}
 @media(max-height:460px){section{top:41%}p{margin:2vh auto}footer{bottom:2%;font-size:12px}}
+footer{flex-direction:column;bottom:2%;gap:clamp(8px,1.7vh,18px)}
+footer small{font:normal clamp(12px,1.6vh,16px) Arial,sans-serif;color:#dcc8ec}
+footer strong{color:#ffd579}
+@media(max-height:460px){footer{gap:6px}footer small{font-size:11px}}
 </style>
 </head>
 <body>
@@ -49,7 +53,9 @@ kbd{padding:4px 10px;border:2px solid #c2a7d7;box-shadow:0 3px #816395;border-ra
 <p>Nhảy qua gai, gom sao vàng!</p>
 <button id="start"><svg viewBox="0 0 24 24"><path d="M5 2v20l16-10z"/></svg><span>CHƠI NGAY</span></button>
 </section>
-<footer><span class="keys"><kbd>SPACE</kbd> &nbsp; hoặc &nbsp; <kbd>↑</kbd> &nbsp; Nhảy &nbsp; · &nbsp; Nhấn hai lần để nhảy đôi</span><span class="touch">Chạm để nhảy · Chạm hai lần để nhảy đôi</span></footer>
+<footer><span class="keys"><kbd>SPACE</kbd> &nbsp; hoặc &nbsp; <kbd>↑</kbd> &nbsp; Nhảy &nbsp; · &nbsp; Nhấn hai lần để nhảy đôi</span><span class="touch">Chạm để nhảy · Chạm hai lần để nhảy đôi</span>
+<small lang="en">Designed &amp; Developed by <strong>Trần Bảo Duy</strong></small>
+</footer>
 </main>
 <script src="game.js"></script>
 </body>
