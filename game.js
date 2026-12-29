@@ -104,6 +104,8 @@ function change(state){
  $('p').textContent=points+' điểm · '+stars+' sao · Chặng '+(stage+1)
  $('#start span').textContent=state==='pause'?'TIẾP TỤC':'CHƠI LẠI'
  if(state==='over'){
+  const rank=recordRun()
+  if(rank)$('p').textContent+=' · Hạng '+rank
   records[selected]=Math.max(records[selected]||0,points)
   try{localStorage.zodiacRecords=JSON.stringify(records)}catch{}
   best=Math.max(best,points);hud();try{localStorage.foxBest=best}catch{}

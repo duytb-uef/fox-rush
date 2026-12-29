@@ -176,6 +176,20 @@ p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#f
 @media(max-width:760px){#medals{grid-template-columns:repeat(2,1fr)}#trophy small{font-size:10px;padding:2px 4px}}
 @media(max-width:560px){#medals{grid-template-columns:1fr}#awards{padding:12px}#medals article{padding:8px 12px}#awards .top{position:sticky;top:-12px;background:#42295b;padding:8px 0;z-index:1}}
 @media(max-height:500px){#unlocked{top:22%;font-size:13px}}
+#shelf{display:flex;gap:8px;margin-bottom:12px}
+#shelf button,#filter{color:#fff1cb;width:auto;height:36px;padding:0 12px;border:1px solid #926bb0;background:#311b50;font:700 14px Arial;border-radius:9px;box-shadow:none}
+#shelf button[aria-pressed=true]{background:#ffd16a;color:#30183c;border-color:#ffe8ab}
+#results{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px;text-align:left}
+#results th,#results td{padding:6px 8px;border-bottom:1px solid #684577}
+#results th{font-size:13px;color:#d6bce8}
+#results td:first-child,#results td:last-child{color:#ffdd83}
+#results td:last-child,#results th:last-child{text-align:right}
+#results img{width:42px;vertical-align:middle;margin-right:10px}
+#results small{display:block;color:#d6bce8;font-weight:400}
+#results .recent{background:#644067;outline:1px solid #e4a477}
+#ranking label{font-size:14px}
+#ranking [role=status]{font:14px/1.4 Arial;color:#e7d6ef;margin-top:12px}
+@media(max-width:500px){#results img{width:28px;margin-right:4px}#results td,#results th{padding:7px 3px;font-size:12px}#results small{font-size:11px}}
 </style>
 </head>
 <body>
@@ -214,8 +228,14 @@ p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#f
 <dialog id="awards" aria-labelledby="awardTitle">
 <div class="top"><h3 id="awardTitle">Thành tích</h3><button id="dismiss" aria-label="Đóng thành tích">×</button></div>
 <div id="summary"></div>
-<div id="medals"></div>
-<div id="remaining" style="margin-top:14px;font:14px/1.4 Arial;color:#ffe29b"></div>
+<div id="shelf"><button id="badgesTab" aria-pressed="true">Huy hiệu</button><button id="scoresTab" aria-pressed="false">Top 10 lượt chạy</button></div>
+<div id="ranking" hidden>
+<label>Con giáp &nbsp;<select id="filter"><option value="">Tất cả</option></select></label>
+<table id="results"><thead><tr><th>Hạng</th><th>Nhân vật</th><th>Chặng</th><th>Sao</th><th>Điểm</th></tr></thead><tbody></tbody></table>
+<div role="status"></div>
+</div>
+<div id="collection"><div id="medals"></div>
+<div id="remaining" style="margin-top:14px;font:14px/1.4 Arial;color:#ffe29b"></div></div>
 </dialog>
 <dialog id="guide"  aria-labelledby="guideTitle">
 <div class="top"><h3 id="guideTitle">Cách chơi Zodiac Rush</h3><button id="guideClose" aria-label="Đóng hướng dẫn">×</button></div>
@@ -234,7 +254,7 @@ Chọn <strong>con giáp</strong> và <strong>bản đồ</strong>, rồi bấm 
 <article><svg viewBox="0 0 144 72" aria-hidden="true"><path fill="#291837" d="M56 19l9 4 2-9 5 6 6-6 2 9 12-4-6 14-6-3-8 8-8-8-5 3Z"/><path fill="#fff65c" d="M68 25h3v3h-3zm7 0h3v3h-3z"/><path d="M22 58H126"/></svg><strong>Chạy dưới dơi</strong><span>Giữ chân trên mặt đất khi dơi bay qua.</span></article>
 <article><svg viewBox="0 0 144 72" aria-hidden="true"><path fill="#fb246a" d="M83 27h9v45h-9Z"/><path fill="#fff9c2" d="M86 27h3v45h-3Z"/><path fill="#321638" d="M79 26h17v6H79zm0 40h17v6H79z"/><path d="M22 58Q34 31 50 33Q86 -23 129 58"/></svg><strong>Nhảy đôi</strong><span>Bật lần hai trước khi tới cột laser.</span></article>
 </div>
-<h4>Thành tích</h4>Nhấn cúp ở góc trên trái khi ở menu hoặc tạm dừng để xem 9 huy hiệu. Tiến độ được lưu trong trình duyệt này.
+<h4>Thành tích</h4>Nhấn cúp ở góc trên trái khi ở menu hoặc tạm dừng để xem 9 huy hiệu và Top 10 lượt chạy theo con giáp. Tiến độ được lưu trong trình duyệt này.
 <h4>Qua chặng</h4>
 Khi thanh tiến trình đầy, bản đồ tự đổi. Tốc độ tăng dần, vật cản gần nhau hơn. Từ chặng 7, vật cản của nhiều bản đồ xuất hiện cùng nhau.
 <button id="done">Đã hiểu</button>
@@ -246,7 +266,7 @@ Khi thanh tiến trình đầy, bản đồ tự đổi. Tốc độ tăng dần
 <script src="animals.js?v=7"></script>
 <script src="worlds.js"></script>
 <script src="powers.js?v=8"></script>
-<script src="game.js?v=9"></script>
-<script src="awards.js?v=9"></script>
+<script src="game.js?v=10"></script>
+<script src="awards.js?v=10"></script>
 </body>
 </html>

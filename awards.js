@@ -57,8 +57,45 @@ trophy.onclick=()=>{
  }).join('')
  const missing=animals.filter((_,i)=>!(stats.roster&(1<<i))).map(a=>a[1])
  $('#remaining').textContent=missing.length?'Còn thiếu mốc 100 điểm với '+missing.join(', ')+'.':'Đã đạt 100 điểm với cả 12 con giáp!'
+ showRanking(false)
  awards.showModal()
  awards.scrollTop=0
 }
 $('#dismiss').onclick=()=>awards.close()
 awards.onclose=()=>$('#start').focus({preventScroll:true})
+
+// Mười lượt tốt nhất của từng con giáp cũng đủ để lập bảng chung.
+let runs=[],latest=null
+try{
+ const saved=JSON.parse(localStorage.zodiacRuns||'[]')
+ if(Array.isArray(saved))runs=saved.filter(r=>r&&[r.id,r.points,r.stars,r.level,r.map].every(Number.isSafeInteger)&&animals[r.id]&&zones[r.map])
+}catch{}
+function recordRun(){
+ latest={id:selected,points,stars,level:stage+1,map:zoneId()}
+ runs.unshift(latest)
+ runs.sort((a,b)=>b.points-a.points||b.level-a.level||b.stars-a.stars)
+ const counts=animals.map(()=>0)
+ runs=runs.filter(r=>++counts[r.id]<=10)
+ try{localStorage.zodiacRuns=JSON.stringify(runs)}catch{}
+ return runs.slice(0,10).indexOf(latest)+1
+}
+const filter=$('#filter')
+animals.forEach(([name,type],i)=>filter.add(new Option(name+' · '+type,i)))
+function renderRuns(){
+ const list=runs.filter(r=>filter.value===''||r.id===Number(filter.value)).slice(0,10)
+ $('#results tbody').innerHTML=list.map((r,i)=>
+  '<tr class="'+(r===latest?'recent':'')+'"><td>'+(i+1)+'</td><td><img alt="" src="'+frames[r.id][0].toDataURL()+'">'+animals[r.id][1]+'</td><td>'+r.level+'<small>'+zones[r.map][0]+'</small></td><td>'+r.stars+'</td><td>'+r.points.toLocaleString('vi-VN')+'</td></tr>'
+ ).join('')
+ $('#results').hidden=!list.length
+ $('#ranking [role=status]').textContent=list.length?'Chỉ tính các lượt đã kết thúc trên trình duyệt này. Khi bằng điểm, ưu tiên chặng cao hơn rồi đến số sao.':'Chưa có lượt chạy nào. Hoàn thành một lượt để ghi điểm vào bảng.'
+}
+function showRanking(open){
+ $('#collection').hidden=open
+ $('#ranking').hidden=!open
+ $('#badgesTab').setAttribute('aria-pressed',String(!open))
+ $('#scoresTab').setAttribute('aria-pressed',String(open))
+ if(open)renderRuns()
+}
+filter.onchange=renderRuns
+$('#badgesTab').onclick=()=>showRanking(false)
+$('#scoresTab').onclick=()=>showRanking(true)
