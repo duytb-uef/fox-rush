@@ -121,5 +121,11 @@ function drawAnimal(){
  const pose=height?1:running?Math.floor(time*pace)%4:0
  const bob=running?pose%2*(selected===4?3:selected===5?0:1):Math.round(Math.sin(time*4))
  box(X-17,G-1,35,2,'#763b52')
- c.drawImage(frames[selected][pose],X-22,G-36-Math.round(height)+bob,44,36)
+ c.save()
+ c.translate(X,G-Math.round(height)+bob)
+ if(running||height){
+  if(using(7)){c.translate(4,-3);c.rotate(.26)}
+ }
+ c.drawImage(frames[selected][pose],-22,-36,44,36)
+ c.restore()
 }

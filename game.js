@@ -114,6 +114,7 @@ $('#help').onclick=()=>{
  $('#powerTip img').src=frames[selected][0].toDataURL()
  $('#powerTip strong').textContent=animals[selected][1]+' · '+name
  $('#powerTip span').textContent=desc+(durationText(duration)?' trong '+durationText(duration):'')+'. Hồi '+delay+' giây sau khi '+(selected===1?'khiên vỡ.':duration?'hết hiệu lực.':'kích hoạt.')
+ if(selected===7)$('#powerTip span').textContent='Nhấn E hoặc chạm nút kỹ năng để húc trong 0,5 giây. Nhảy rồi húc để đánh dơi. Trúng đích hồi ngay. Mỗi vật cản cho 30, 60, 90 rồi 120 điểm từ đòn thứ tư. Một cụm gai tính là một đòn. Húc hụt mất combo và phải chờ 8 giây.'
  guide.showModal()
  guide.scrollTop=0
 }
@@ -121,7 +122,7 @@ $('#guideClose').onclick=$('#done').onclick=()=>guide.close()
 guide.onclose=()=>$('#start').focus({preventScroll:true})
 function showAnimal(){
  const [name,desc,duration,delay]=powers[selected]
- $('#choose').title=name+' · '+desc+' · Hồi '+delay+'s'
+ $('#choose').title=name+' · '+desc+(selected===7?'':' · Hồi '+delay+'s')
  if(mode==='home')$('p').textContent=name+' · '+desc
  $('#choose img').src=frames[selected][0].toDataURL()
  $('#choose span').textContent=animals[selected].slice(0,2).join(' · ')
@@ -153,7 +154,7 @@ $('#close').onclick=()=>picker.close()
 function start(){
  document.activeElement.blur()
  if(mode!=='pause'){
-  autoLaser=null;clones=active=cooldown=flash=bonus=0;skillHUD()
+  autoLaser=null;combo=hitReward=hitFlash=clones=active=cooldown=flash=bonus=0;skillHUD()
   height=vy=jumps=points=stars=dist=0;items=[];dust=[];next=220;hud()
  }
  change('run');beep(420,800,.18)
@@ -162,7 +163,7 @@ function burst(x,y,col){
  for(let i=0;i<9;i++)dust.push({x,y,dx:Math.random()*90-60,dy:-Math.random()*80,t:.35,col})
 }
 function jump(){
- if(mode!=='run'||using(4)||jumps>=(using(7)?3:2))return
+ if(mode!=='run'||using(4)||jumps>=2)return
  vy=Math.min(246,Math.sqrt(1160*Math.max(0,145-height)));jumps++;burst(X,G-height-3,'#fff6b2');beep(310*jumps,830,.19)
 }
 $('#start').onclick=start
@@ -202,7 +203,8 @@ function spawnGroup(){
  next+=speed*gap+wide
 }
 function update(dt){
- tickPower(dt)
+ const charging=using(7)
+ if(!charging)tickPower(dt)
  let speed=pace(dist)
  const velocity=speed*(using(6)?2:1)
  if(using(3))dt*=.55
@@ -242,10 +244,13 @@ function update(dt){
    }
   }else{
    const [bottom,top,radius]=obstacle(o)
-   if(Math.abs(d)>=radius||height>=top||height+26<=bottom)continue
+   if(height>=top||height+26<=bottom)continue
+   if(using(7)&&d>=-radius&&d<radius+13){headbutt(o);continue}
+   if(Math.abs(d)>=radius)continue
    if(!absorbHit()){change('over');return}
   }
  }
+ if(charging&&using(7))tickPower(dt)
  let n=Math.floor(dist/10)+stars*10+bonus
  if(points!==n){points=n;hud()}
  dust=dust.filter(p=>p.t>0)

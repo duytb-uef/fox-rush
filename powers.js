@@ -7,12 +7,13 @@ const powers=[
  ['Đằng vân','Bay xuyên vật cản',3,8,'#69ffe1'],
  ['Lột xác','Biến vật cản thành sao',3,9,'#bdff5b'],
  ['Phi nước đại','Tăng gấp đôi tốc độ, xuyên vật cản',2.5,9,'#ff925c'],
- ['Nhảy núi','Nhảy tối đa ba lần liên tiếp',7,5,'#fff1ad'],
+ ['Thiết Đầu Công','Húc trúng hồi ngay, hụt chờ 8 giây',.5,8,'#fff1ad'],
  ['Phân thân','2 phân thân, mỗi bóng đỡ 1 lần va chạm',10,15,'#ffc079'],
  ['Bình minh','Gọi 8 sao dọc lối an toàn',0,12,'#ffed65'],
  ['Đánh hơi','Tự nhảy và chạy dưới dơi',5,9,'#89e9ff'],
  ['Phát tài','Gấp đôi điểm mỗi sao',6,6,'#ff94bd']
 ]
+let combo=0,hitFlash=0,hitReward=0
 let clones=0,autoLaser=null
 let active=0,cooldown=0,bonus=0,flash=0
 const skillButton=document.querySelector('#skill')
@@ -25,6 +26,11 @@ function skillHUD(){
  const seconds=n=>(Math.ceil(n*10)/10).toFixed(1)+'s'
  let label=cooldown>0?'Hồi · '+seconds(cooldown):'Sẵn sàng'
  if(active)label=using(1)?'Đang bảo vệ':(using(8)?clones+' bóng':'Đang dùng')+' · '+seconds(active)
+ if(selected===7){
+  if(active)label='Đang húc · '+seconds(active)
+  else if(cooldown)label='Hụt · '+seconds(cooldown)
+  else if(combo)label='Combo '+combo+' · Sẵn sàng'
+ }
  if(skillButton.dataset.status!==label){
   skillButton.dataset.status=label
   $('#status').textContent=label
@@ -34,7 +40,27 @@ function skillHUD(){
  skillButton.style.setProperty('--fill',(using(1)?1:active?active/duration:1-cooldown/delay)*100+'%')
  skillButton.setAttribute('aria-disabled',String(active+cooldown>0))
 }
+function headbutt(target){
+ // Gai cùng cụm vỡ trong một đòn, mỗi gai nhận cùng mức điểm.
+ combo++
+ const reward=30*Math.min(4,combo)
+ hitReward=0
+ for(const o of items){
+  if(o.taken||o.h)continue
+  if(o!==target&&!(target.kind==='spike'&&o.kind==='spike'&&Math.abs(o.at-target.at)<=34))continue
+  o.taken=true
+  hitReward+=reward
+  burst(X+o.at-dist,G-height-12,'#ffe479')
+ }
+ bonus+=hitReward
+ active=0
+ hitFlash=.65
+ flash=.18
+ beep(340,800+100*Math.min(combo,4),.2)
+ skillHUD()
+}
 function finishPower(){
+ if(selected===7)combo=0
  // Không buộc người chơi phản ứng ngay khi vừa hết bay hoặc tăng tốc.
  if(selected===4||selected===6){
   const reach=pace(dist)*.45
@@ -87,20 +113,32 @@ function activate(){
 }
 skillButton.onclick=()=>{skillButton.blur();activate()}
 function tickPower(dt){
+ hitFlash=Math.max(0,hitFlash-dt)
  flash=Math.max(0,flash-dt)
  if(active>0){
   active-=dt
-  if(active<=0)finishPower()
+  if(active<1e-9)finishPower()
  }else if(cooldown>0){
   cooldown=Math.max(0,cooldown-dt)
+  if(cooldown<1e-9)cooldown=0
   if(!cooldown)beep(740,990,.11)
  }
  skillHUD()
 }
 function drawPower(){
- if(mode!=='run'||(!active&&!flash))return
+ if(mode!=='run'||(!active&&!flash&&!hitFlash))return
  const color=powers[selected][4],y=G-height-16
  c.save()
+ if(hitFlash){
+  c.font='bold 12px monospace';c.textAlign='center'
+  c.lineWidth=3;c.strokeStyle='#321536';c.fillStyle='#ffe479'
+  const text='+'+hitReward,top=y-30-(.65-hitFlash)*24
+  c.strokeText(text,X+12,top);c.fillText(text,X+12,top)
+ }
+ if(using(7)){
+  for(let i=0;i<4;i++)box(X-45+Math.sin(i+time*26)*6,y-9+i*5,22,2,color)
+  for(let i=-9;i<=9;i++)box(X+32-Math.abs(i),y+i,3,1,'#fff582')
+ }
  if(flash){
   const r=(.42-flash)*(selected===2?820:155)
   c.globalAlpha=flash*2

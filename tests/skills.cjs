@@ -46,16 +46,17 @@ const path=require('node:path')
     check(!cooldown,'ready')
    }
    for(const kind of kinds){
-    for(const id of [1,2,4,5,6,8]){
+    for(const id of [1,2,4,5,6,7,8]){
      reset(id,[hazard(kind)])
      if(kind==='bat')height=36
      activate();run(1)
      check(mode==='run',kind+' protected')
+     if(id===7)check(!active&&!cooldown&&bonus===30,'headbutt '+kind)
      if(id===1)check(!active&&cooldown===6,'shield used')
      if(id===8)check(clones===1,'one clone used')
      if(id===5)check(items[0].h===16,kind+' conversion')
     }
-    for(const id of [0,3,7,9,11]){
+    for(const id of [0,3,9,11]){
      reset(id,[hazard(kind)])
      if(kind==='bat')height=36
      activate();run(1)
@@ -84,8 +85,21 @@ const path=require('node:path')
     reset(id,[hazard('laser',30)]);activate();active=.005;run(30)
     check(mode==='run','exit protection')
    }
-   reset(7);activate();jump();run(15);jump();run(15);jump();run(10);jump()
-   check(jumps===3&&height>105,'triple jump')
+   reset(7)
+   for(const [i,total] of [30,90,180,300,420].entries()){
+    items=[hazard('log',dist+34)];activate();run(6)
+    check(!active&&!cooldown&&combo===i+1&&bonus===total,'combo '+i)
+    check(points===Math.floor(dist/10)+total,'score '+i)
+   }
+   items=[];activate();run(29);check(using(7),'charge timer')
+   run(1);check(!combo&&cooldown===8,'miss')
+   activate();check(!active,'blocked during cooldown')
+   run(480);check(!cooldown,'ready after 8 seconds')
+   items=[0,17,34].map(d=>hazard('spike',dist+d));activate();run(1)
+   check(combo===1&&hitReward===90&&items.every(o=>o.taken),'spike combo')
+   reset(7,[hazard('bat')]);activate();run(1)
+   check(using(7)&&!combo,'miss overhead bat')
+   jump();jump();jump();check(jumps===2,'no third jump')
    reset(10,[hazard('laser',76)]);activate();active=.1;run(65)
    check(mode==='run','complete laser jump')
    reset(11,[coin()]);activate();run(1);check(points===20,'double points')
