@@ -91,6 +91,8 @@ function beep(freq,end,duration){
 $('#sound').onclick=()=>{muted=!muted;soundIcon();try{localStorage.foxMute=muted}catch{}beep(600,900,.13)}
 function change(state){
  mode=state;trackHUD();syncChain()
+ trophy.disabled=state==='run'
+ if(state!=='run'){saveAwards();notice.hidden=true}
  $('#help').hidden=state==='run'
  skillButton.hidden=state!=="run"
  $('section').hidden=state==='run';$('#pause').disabled=state!=='run'
@@ -170,9 +172,9 @@ $('#start').onclick=start
 $('#pause').onclick=()=>change('pause')
 $('main').onpointerdown=e=>{if(!e.target.closest('button')&&e.button===0)jump()}
 onkeydown=e=>{
- if(picker.open||guide.open)return
+ if(picker.open||guide.open||awards.open)return
  if(e.code==='KeyE'){if(!e.repeat)activate();return}
- if(e.code==='Space'&&e.target.closest('#choose,#sound,#pause,#track,#help'))return
+ if(e.code==='Space'&&e.target.closest('#choose,#sound,#pause,#track,#help,#trophy'))return
  if(['Space','ArrowUp','KeyW','Enter','Escape','KeyP'].includes(e.code)){
   if(e.code==='Enter'&&e.target.closest('button'))return
   e.preventDefault();if(e.repeat)return
@@ -252,7 +254,7 @@ function update(dt){
  }
  if(charging&&using(7))tickPower(dt)
  let n=Math.floor(dist/10)+stars*10+bonus
- if(points!==n){points=n;hud()}
+ if(points!==n){points=n;hud();checkAwards()}
  dust=dust.filter(p=>p.t>0)
  for(let p of dust){p.x+=p.dx*dt;p.y+=p.dy*dt;p.dy+=190*dt;p.t-=dt}
 }

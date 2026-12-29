@@ -153,6 +153,29 @@ p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#f
 #chain output{position:absolute;left:100%;padding-left:9px;top:4px;font:900 27px Arial;-webkit-text-stroke:3px #2d173d;paint-order:stroke;white-space:nowrap}
 @media(max-width:760px){#chain{top:calc(4% + 96px);transform-origin:top left}}
 @media(max-height:500px){#chain{top:calc(4% + 53px);scale:.72;transform-origin:top left}}
+#trophy{width:auto;position:relative}
+#trophy small{position:absolute;top:100%;background:#352047;color:#ffde84;border:1px solid #9872ad;border-radius:0 0 8px 8px;padding:3px 6px;font:bold 12px Arial;white-space:nowrap}
+#trophy.new:before{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;background:#fa726a;border:2px solid #fff4c6;border-radius:50%}
+#trophy:disabled{display:flex;filter:none;cursor:default}
+#trophy:disabled small,#trophy:disabled:before{display:none}
+#awards{width:min(94vw,870px);padding:18px}
+#awards .top{margin-bottom:8px}
+#dismiss{width:36px;height:36px}
+#summary{font:15px Arial;color:#f6e6ff;margin:8px 0 16px}
+#medals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#medals article{padding:13px;background:#2a1a40;border:1px solid #674d86;border-radius:12px;display:grid;grid-template-columns:48px auto;gap:5px 10px;align-items:center}
+#medals .earned{background:linear-gradient(120deg,#663855,#37213f);border-color:#ffbd64}
+#medals svg{grid-row:1/3;width:48px;height:54px}
+#medals article:not(.earned) svg{filter:grayscale(1);opacity:.5}
+#medals b{color:#fff1c6;font-size:16px}
+#medals span{font:14px/1.3 Arial;color:#eee2ff}
+#medals label{grid-column:1/-1;display:flex;align-items:center;gap:8px;font:bold 13px monospace;color:#ffdf8a}
+#medals progress{flex:1;min-width:0;width:0;accent-color:#ffbe42;height:10px}
+#unlocked{position:absolute;top:24%;left:50%;transform:translateX(-50%);pointer-events:none;background:#2d183ff5;padding:8px 16px;border:2px solid #ffce5e;border-radius:14px;box-shadow:0 4px #321936;color:#ffe498;text-align:center;white-space:nowrap;font-size:15px}
+#unlocked small{display:block;letter-spacing:1px;font-size:11px;margin-bottom:3px}
+@media(max-width:760px){#medals{grid-template-columns:repeat(2,1fr)}#trophy small{font-size:10px;padding:2px 4px}}
+@media(max-width:560px){#medals{grid-template-columns:1fr}#awards{padding:12px}#medals article{padding:8px 12px}#awards .top{position:sticky;top:-12px;background:#42295b;padding:8px 0;z-index:1}}
+@media(max-height:500px){#unlocked{top:22%;font-size:13px}}
 </style>
 </head>
 <body>
@@ -161,7 +184,7 @@ p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#f
 <header>
 <aside>
 <div class="badge" title="Điểm"><svg viewBox="0 0 24 24" style="color:#ffd543"><path d="M12 1l3 7 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1z"/></svg><span id="score">0000</span></div>
-<div class="badge" title="Kỷ lục"><svg viewBox="0 0 24 24" style="color:#ffa245"><path fill-rule="evenodd" d="M5 2h14v2h4v4q0 6-6 6l-3 3v2h4v3H6v-3h4v-2l-3-3q-6 0-6-6V4h4zm0 4H3q0 5 3 5zm14 0-1 5q3 0 3-5z"/></svg><span id="best"></span></div>
+<button id="trophy" class="badge" aria-haspopup="dialog" title="Kỷ lục và thành tích"><svg viewBox="0 0 24 24" style="color:#ffa245"><path fill-rule="evenodd" d="M5 2h14v2h4v4q0 6-6 6l-3 3v2h4v3H6v-3h4v-2l-3-3q-6 0-6-6V4h4zm0 4H3q0 5 3 5zm14 0-1 5q3 0 3-5z"/></svg><span id="best"></span><small>Thành tích</small></button>
 </aside>
 <aside>
 <button id="help" aria-haspopup="dialog">Hướng dẫn</button>
@@ -187,7 +210,14 @@ p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#f
 <div class="top"><h3 id="pickerTitle">Chọn con giáp</h3><button id="close" aria-label="Đóng">×</button></div>
 <div id="grid"></div>
 </dialog>
-<dialog id="guide" aria-labelledby="guideTitle">
+<div hidden id="unlocked" role="status"><small>★ THÀNH TÍCH MỚI ★</small><b></b></div>
+<dialog id="awards" aria-labelledby="awardTitle">
+<div class="top"><h3 id="awardTitle">Thành tích</h3><button id="dismiss" aria-label="Đóng thành tích">×</button></div>
+<div id="summary"></div>
+<div id="medals"></div>
+<div id="remaining" style="margin-top:14px;font:14px/1.4 Arial;color:#ffe29b"></div>
+</dialog>
+<dialog id="guide"  aria-labelledby="guideTitle">
 <div class="top"><h3 id="guideTitle">Cách chơi Zodiac Rush</h3><button id="guideClose" aria-label="Đóng hướng dẫn">×</button></div>
 Chọn <strong>con giáp</strong> và <strong>bản đồ</strong>, rồi bấm <strong>Chơi ngay</strong>. Nhân vật tự chạy. Chạy càng xa, điểm càng cao. Mỗi sao cộng thêm <strong>10 điểm</strong>. Nếu không có kỹ năng bảo vệ, bạn sẽ thua khi chạm vật cản.
 <h4>Điều khiển</h4>
@@ -204,6 +234,7 @@ Chọn <strong>con giáp</strong> và <strong>bản đồ</strong>, rồi bấm 
 <article><svg viewBox="0 0 144 72" aria-hidden="true"><path fill="#291837" d="M56 19l9 4 2-9 5 6 6-6 2 9 12-4-6 14-6-3-8 8-8-8-5 3Z"/><path fill="#fff65c" d="M68 25h3v3h-3zm7 0h3v3h-3z"/><path d="M22 58H126"/></svg><strong>Chạy dưới dơi</strong><span>Giữ chân trên mặt đất khi dơi bay qua.</span></article>
 <article><svg viewBox="0 0 144 72" aria-hidden="true"><path fill="#fb246a" d="M83 27h9v45h-9Z"/><path fill="#fff9c2" d="M86 27h3v45h-3Z"/><path fill="#321638" d="M79 26h17v6H79zm0 40h17v6H79z"/><path d="M22 58Q34 31 50 33Q86 -23 129 58"/></svg><strong>Nhảy đôi</strong><span>Bật lần hai trước khi tới cột laser.</span></article>
 </div>
+<h4>Thành tích</h4>Nhấn cúp ở góc trên trái khi ở menu hoặc tạm dừng để xem 9 huy hiệu. Tiến độ được lưu trong trình duyệt này.
 <h4>Qua chặng</h4>
 Khi thanh tiến trình đầy, bản đồ tự đổi. Tốc độ tăng dần, vật cản gần nhau hơn. Từ chặng 7, vật cản của nhiều bản đồ xuất hiện cùng nhau.
 <button id="done">Đã hiểu</button>
@@ -215,6 +246,7 @@ Khi thanh tiến trình đầy, bản đồ tự đổi. Tốc độ tăng dần
 <script src="animals.js?v=7"></script>
 <script src="worlds.js"></script>
 <script src="powers.js?v=8"></script>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=9"></script>
+<script src="awards.js?v=9"></script>
 </body>
 </html>
