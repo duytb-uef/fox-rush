@@ -1,16 +1,16 @@
 // Tên, hiệu ứng, thời gian tác dụng, thời gian hồi sau khi kết thúc, màu
 const powers=[
  ['Nam châm','Hút sao ở mọi độ cao',5,7,'#ff98ca'],
- ['Giáp sắt','Đỡ một lần đâm gai',8,8,'#97eaff'],
- ['Hổ gầm','Phá gai phía trước',0,8,'#ffac43'],
+ ['Giáp sắt','Đỡ một lần va chạm',8,8,'#97eaff'],
+ ['Hổ gầm','Phá vật cản phía trước',0,8,'#ffac43'],
  ['Mắt đêm','Làm chậm đường chạy 45%',5,6,'#bbafff'],
- ['Đằng vân','Bay ngang trên gai',3,8,'#69ffe1'],
- ['Lột xác','Biến gai thành sao',3,9,'#bdff5b'],
- ['Phi nước đại','Tăng gấp đôi tốc độ, xuyên gai',2.5,9,'#ff925c'],
+ ['Đằng vân','Bay xuyên vật cản',3,8,'#69ffe1'],
+ ['Lột xác','Biến vật cản thành sao',3,9,'#bdff5b'],
+ ['Phi nước đại','Tăng gấp đôi tốc độ, xuyên vật cản',2.5,9,'#ff925c'],
  ['Nhảy núi','Nhảy tối đa ba lần liên tiếp',7,5,'#fff1ad'],
  ['Phân thân','Bóng khỉ nhặt sao ở tầng cao',6,7,'#ffc079'],
  ['Bình minh','Gọi thêm 8 sao trên đường',0,12,'#ffed65'],
- ['Đánh hơi','Tự nhảy khi gặp gai',5,9,'#89e9ff'],
+ ['Đánh hơi','Tự nhảy qua vật cản',5,9,'#89e9ff'],
  ['Phát tài','Gấp đôi điểm mỗi sao',6,6,'#ff94bd']
 ]
 let active=0,cooldown=0,bonus=0,flash=0
@@ -36,8 +36,8 @@ function activate(){
  const [,,duration,,color]=powers[selected]
  active=duration;flash=.42
  if(selected===2){
-  while(next<dist+340)spawnGroup(Math.min(235,116+dist*.012,W*.72))
-  for(const o of items)if(!o.h&&o.at-dist>=-16&&o.at-dist<340){
+  while(next<dist+340)spawnGroup()
+  for(const o of items)if(!o.h&&o.at-dist>=-24&&o.at-dist<340){
    o.taken=true;burst(X+o.at-dist,G-10,color)
   }
  }

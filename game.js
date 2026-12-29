@@ -90,7 +90,7 @@ function beep(freq,end,duration){
 }
 $('#sound').onclick=()=>{muted=!muted;soundIcon();try{localStorage.foxMute=muted}catch{}beep(600,900,.13)}
 function change(state){
- mode=state
+ mode=state;trackHUD()
  skillButton.hidden=state!=="run"
  $('section').hidden=state==='run';$('#pause').disabled=state!=='run'
  $('footer').hidden=state==='run'
@@ -98,7 +98,7 @@ function change(state){
  if(state==='run')return
  $('h1').hidden=true;$('h2').hidden=false
  $('h2').textContent=state==='pause'?'TẠM DỪNG':points>best?'KỶ LỤC MỚI!':'HẾT LƯỢT'
- $('p').textContent=points+' điểm · '+stars+' sao vàng'
+ $('p').textContent=points+' điểm · '+stars+' sao · Chặng '+(stage+1)
  $('#start span').textContent=state==='pause'?'TIẾP TỤC':'CHƠI LẠI'
  if(state==='over'){
   records[selected]=Math.max(records[selected]||0,points)
@@ -116,7 +116,7 @@ function showAnimal(){
  $('#choose span').textContent=animals[selected].slice(0,2).join(' · ')
  $('#choose').setAttribute('aria-label','Chọn con giáp, hiện tại là '+animals[selected].slice(0,2).join(' '))
 }
-showAnimal()
+showAnimal();trackHUD()
 animals.forEach(([name,kind],id)=>{
  const card=document.createElement('button')
  card.innerHTML='<img alt="" src="'+frames[id][0].toDataURL()+'"><span>'+name+' · '+kind+'</span><em>'+powers[id][0]+'</em><i>'+powers[id][1]+(powers[id][2]?' · '+powers[id][2]+'s':'')+'</i><small></small>'
@@ -160,7 +160,7 @@ $('main').onpointerdown=e=>{if(!e.target.closest('button')&&e.button===0)jump()}
 onkeydown=e=>{
  if(picker.open)return
  if(e.code==='KeyE'){if(!e.repeat)activate();return}
- if(e.code==='Space'&&e.target.closest('#choose,#sound,#pause'))return
+ if(e.code==='Space'&&e.target.closest('#choose,#sound,#pause,#track'))return
  if(['Space','ArrowUp','KeyW','Enter','Escape','KeyP'].includes(e.code)){
   if(e.code==='Enter'&&e.target.closest('button'))return
   e.preventDefault();if(e.repeat)return
@@ -170,29 +170,47 @@ onkeydown=e=>{
  }
 }
 document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')change('pause')}
-function spawnGroup(speed){
-  let count=next>550?1+Math.floor(Math.random()*3):1
-  for(let i=0;i<count;i++)items.push({at:next+i*17,h:0})
-  let high=next>900&&Math.random()<.35
-  for(let i=-1;i<=1;i++)items.push({at:next+(count-1)*8+i*26,h:(high?94:61)-Math.abs(i)*11})
-  next+=speed*(1.25+Math.random()*.58)+count*17
- }
+function pace(at){
+ return Math.min(240,116+at*.014,W*.76)
+}
+function spawnGroup(){
+ const level=Math.floor(next/stretch),id=(origin+level)%zones.length
+ const speed=pace(next),pool=zones[id][4],difficulty=Math.min(1,next/10000)
+ let kind=pool[Math.floor(Math.random()*pool.length)]
+ if(next<600)kind='spike'
+ else if(kind==='laser'&&level<2)kind='saw'
+ else if(kind==='bat'&&next<1000)kind='log'
+ if(level>=6&&Math.random()<.35)kind=['laser','flame','bat','saw'][Math.floor(Math.random()*4)]
+ const count=kind==='spike'?1+Math.floor(Math.random()*(1+Math.min(2,level+Number(next>600)))):1
+ const wide=(count-1)*17
+ for(let i=0;i<count;i++)items.push({at:next+i*17,h:0,kind})
+ const high=kind==='laser',low=kind==='bat'
+ for(let i=-1;i<=1;i++)items.push({at:next+wide/2+i*26,h:low?16:(high?110:66)-Math.abs(i)*10})
+ // Chừa đủ thời gian tiếp đất sau nhảy đôi và trước vật cản kế tiếp.
+ const gap=(high?1.68:1.47-.4*difficulty)+Math.random()*(.45-.28*difficulty)
+ next+=speed*gap+wide
+}
 function update(dt){
  tickPower(dt)
- let speed=Math.min(235,116+dist*.012,W*.72)
+ let speed=pace(dist)
  const velocity=speed*(using(3)?.55:using(6)?2:1)
  dist+=velocity*dt
- if(using(10)&&!height&&items.some(o=>!o.taken&&!o.h&&o.at-dist>0&&o.at-dist<velocity*.29))jump()
+ if(stage!==Math.floor(dist/stretch))trackHUD()
+ else track.style.setProperty('--progress',(dist%stretch/stretch*100)+'%')
+ if(using(10)){
+  const ahead=items.find(o=>!o.taken&&!o.h&&o.kind!=='bat'&&o.at>=dist&&o.at-dist<velocity*(o.kind==='laser'?.66:.38))
+  if(ahead&&(!height||(ahead.kind==='laser'&&ahead.at-dist<velocity*.4&&jumps===1&&vy<78)))jump()
+ }
  if(using(4)){
   height+=(44-height)*Math.min(1,dt*14);vy=0;jumps=0
  }else{vy-=580*dt;height+=vy*dt}
  if(height<=0){height=vy=jumps=0}
- while(next<dist+W+40)spawnGroup(speed)
+ while(next<dist+W+40)spawnGroup()
  items=items.filter(o=>o.at>dist-X-20&&!o.taken)
  for(let o of items){
   if(o.taken)continue
   let d=o.at-dist
-  if(using(6)&&!o.h&&Math.abs(d)<18){o.taken=true;burst(X+d,G-9,'#ff925c');continue}
+  if((using(6)||using(4))&&!o.h&&Math.abs(d)<24){o.taken=true;burst(X+d,G-9,'#ff925c');continue}
   if(using(5)&&!o.h&&d<115&&d>-16){o.h=16;burst(X+d,G-14,'#bdff5b')}
   if(o.h){
    if(using(0)&&Math.abs(d)<100){
@@ -203,7 +221,9 @@ function update(dt){
     if(using(11))bonus+=10
     o.taken=true;stars++;burst(X+d,G-o.h,'#fff167');beep(950,1550,.12)
    }
-  }else if(Math.abs(d)<15&&height<17&&!using(6)){
+  }else{
+   const [bottom,top,radius]=obstacle(o)
+   if(Math.abs(d)>=radius||height>=top||height+26<=bottom)continue
    if(using(1)){
     finishPower();burst(X,G-16,'#97eaff');beep(640,130,.2)
     for(const spike of items)if(!spike.h&&Math.abs(spike.at-dist)<60)spike.taken=true
@@ -220,14 +240,14 @@ function frame(now){
  let dt=Math.min(.05,(now-last)/1000);last=now
  if(mode==='run'||mode==='home')time+=dt
  if(mode==='run')update(dt)
- forest()
+ landscape(zoneId())
  if(mode==='home'){
   for(let i=0;i<3;i++)star(W*.60+i*24,G-23-(i===1?10:0)+Math.sin(time*3+i)*2)
-  spike(W*.9);spike(W*.9+16)
+  drawObstacle({kind:zones[origin][4][0],at:0},W*.9)
  }else for(let o of items){
   if(o.taken)continue
   let x=X+o.at-dist
-  if(o.h)star(x,G-o.h);else spike(x)
+  if(o.h)star(x,G-o.h);else drawObstacle(o,x)
  }
  for(let p of dust)box(p.x,p.y,2,2,p.col)
  drawPower();drawAnimal();requestAnimationFrame(frame)

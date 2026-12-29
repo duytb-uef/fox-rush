@@ -96,6 +96,20 @@ dialog{width:min(96vw,1060px)}
  #grid button{gap:3px}
  #grid i{line-height:1.15}
 }
+#track{display:block;position:absolute;top:4%;left:50%;transform:translateX(-50%);width:auto;padding:0 15px;white-space:pre;font:bold 15px Arial;color:#ffdf91;overflow:hidden}
+#track:disabled{cursor:default;filter:none}
+#track:disabled:after{content:'';position:absolute;bottom:0;left:0;height:4px;background:#ffca48;width:var(--progress)}
+@media(max-width:760px){
+ #track{top:calc(4% + 54px);height:29px;font-size:13px}
+}
+@media(max-height:500px){
+ #track{top:4%;height:32px;font-size:12px;padding:0 6px;left:56%}
+}
+@media(max-height:500px) and (max-width:590px){
+ #track{top:auto;bottom:20%;left:73%;font-size:11px}
+}
+p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#fff3d4;text-shadow:none;border-radius:8px}
+@media(max-height:500px){p{font-size:14px;margin:1vh auto}}
 </style>
 </head>
 <body>
@@ -111,6 +125,7 @@ dialog{width:min(96vw,1060px)}
 <button id="pause" disabled aria-label="Tạm dừng"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
 </aside>
 </header>
+<button id="track" title="Đổi bản đồ xuất phát"><span></span></button>
 <button hidden id="skill"><kbd>E</kbd><span><b id="skillName"></b><small id="status"></small></span></button>
 <section>
 <h1 aria-label="Zodiac Rush"></h1><h2 hidden></h2>
@@ -129,7 +144,8 @@ dialog{width:min(96vw,1060px)}
 </footer>
 </main>
 <script src="animals.js"></script>
-<script src="powers.js"></script>
-<script src="game.js?v=3"></script>
+<script src="worlds.js"></script>
+<script src="powers.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
