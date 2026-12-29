@@ -91,6 +91,7 @@ function beep(freq,end,duration){
 $('#sound').onclick=()=>{muted=!muted;soundIcon();try{localStorage.foxMute=muted}catch{}beep(600,900,.13)}
 function change(state){
  mode=state;trackHUD()
+ $('#help').hidden=state==='run'
  skillButton.hidden=state!=="run"
  $('section').hidden=state==='run';$('#pause').disabled=state!=='run'
  $('footer').hidden=state==='run'
@@ -107,7 +108,17 @@ function change(state){
   beep(280,55,.45)
  }
 }
-const picker=$('dialog')
+const picker=$('dialog[aria-labelledby="pickerTitle"]'),guide=$('#guide')
+$('#help').onclick=()=>{
+ const [name,desc,duration,delay]=powers[selected]
+ $('#powerTip img').src=frames[selected][0].toDataURL()
+ $('#powerTip strong').textContent=animals[selected][1]+' · '+name
+ $('#powerTip span').textContent=desc+(duration?' trong '+duration.toLocaleString('vi-VN')+' giây':'')+'. Hồi sau '+delay+' giây.'
+ guide.showModal()
+ guide.scrollTop=0
+}
+$('#guideClose').onclick=$('#done').onclick=()=>guide.close()
+guide.onclose=()=>$('#start').focus({preventScroll:true})
 function showAnimal(){
  const [name,desc,duration,delay]=powers[selected]
  $('#choose').title=name+' · '+desc+' · Hồi '+delay+'s'
@@ -158,9 +169,9 @@ $('#start').onclick=start
 $('#pause').onclick=()=>change('pause')
 $('main').onpointerdown=e=>{if(!e.target.closest('button')&&e.button===0)jump()}
 onkeydown=e=>{
- if(picker.open)return
+ if(picker.open||guide.open)return
  if(e.code==='KeyE'){if(!e.repeat)activate();return}
- if(e.code==='Space'&&e.target.closest('#choose,#sound,#pause,#track'))return
+ if(e.code==='Space'&&e.target.closest('#choose,#sound,#pause,#track,#help'))return
  if(['Space','ArrowUp','KeyW','Enter','Escape','KeyP'].includes(e.code)){
   if(e.code==='Enter'&&e.target.closest('button'))return
   e.preventDefault();if(e.repeat)return

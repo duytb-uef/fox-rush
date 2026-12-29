@@ -110,6 +110,35 @@ dialog{width:min(96vw,1060px)}
 }
 p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#fff3d4;text-shadow:none;border-radius:8px}
 @media(max-height:500px){p{font-size:14px;margin:1vh auto}}
+#help{width:auto;padding:0 12px;font:700 15px Arial;color:#ffe392}
+#guide{width:min(94vw,720px);font:15px/1.45 Arial;padding:20px}
+#guide .top{position:sticky;top:-20px;background:#42295b;margin:-20px -20px 14px;padding:12px 20px;z-index:1}
+#guideClose{height:36px;width:36px}
+#guide h4{margin:14px 0 6px;color:#ffdb70;font-size:17px}
+#guide strong{color:#ffe199}
+#guide dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px}
+#guide dt{font-weight:bold;color:#a1f1ff}
+#guide dd{margin:0}
+#examples{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#examples article{background:#231534;border-radius:12px;overflow:hidden;padding-bottom:10px;text-align:center}
+#examples svg{display:block;width:100%;height:auto;background:linear-gradient(#674a9b,#d47f98);border-bottom:4px solid #ffbf54;margin-bottom:7px}
+#examples span{display:block;font-size:14px;padding:3px 7px 0}
+#powerTip{display:flex;align-items:center;gap:10px;background:#231534;padding:10px;border-radius:10px;margin-top:12px}
+#powerTip img{width:52px}
+#done{width:auto;background:#ffcb41;color:#32193b;padding:0 24px;margin:15px auto 4px;border-color:#ffe391;font:800 16px Arial}
+@media(max-width:580px){
+ header aside{gap:5px}
+ #help{font-size:13px;padding:0 7px}
+ #guide{font-size:14px;padding:14px}
+ #guide .top{top:-14px;margin:-14px -14px 10px;padding:10px 14px}
+ #examples{grid-template-columns:1fr;gap:6px}
+ #examples article{display:grid;grid-template-columns:38% 1fr;text-align:left;padding:0;column-gap:10px;align-items:center}
+ #examples svg{grid-row:1/3;margin:0}
+ #examples strong{align-self:end}
+ #examples span{padding:0 4px 0 0;align-self:start;font-size:13px}
+}
+@media(max-width:360px){header aside:first-child .badge{padding:0 4px;gap:3px;font-size:13px}}
+#examples path:last-child{fill:none;stroke:#fff186;stroke-width:4;stroke-dasharray:1 8;stroke-linecap:round}
 </style>
 </head>
 <body>
@@ -121,6 +150,7 @@ p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#f
 <div class="badge" title="Kỷ lục"><svg viewBox="0 0 24 24" style="color:#ffa245"><path fill-rule="evenodd" d="M5 2h14v2h4v4q0 6-6 6l-3 3v2h4v3H6v-3h4v-2l-3-3q-6 0-6-6V4h4zm0 4H3q0 5 3 5zm14 0-1 5q3 0 3-5z"/></svg><span id="best"></span></div>
 </aside>
 <aside>
+<button id="help" aria-haspopup="dialog">Hướng dẫn</button>
 <button id="sound" aria-label="Âm thanh"><svg viewBox="0 0 24 24"><path d="M2 9h5l6-6v18l-6-6H2z"/><path id="wave" stroke="currentColor" fill="none" stroke-width="2.4" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
 <button id="pause" disabled aria-label="Tạm dừng"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
 </aside>
@@ -139,6 +169,27 @@ p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#f
 <div class="top"><h3 id="pickerTitle">Chọn con giáp</h3><button id="close" aria-label="Đóng">×</button></div>
 <div id="grid"></div>
 </dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="top"><h3 id="guideTitle">Cách chơi Zodiac Rush</h3><button id="guideClose" aria-label="Đóng hướng dẫn">×</button></div>
+Chọn <strong>con giáp</strong> và <strong>bản đồ</strong>, rồi bấm <strong>Chơi ngay</strong>. Nhân vật tự chạy. Chạy càng xa, điểm càng cao. Mỗi sao cộng thêm <strong>10 điểm</strong>. Nếu không có kỹ năng bảo vệ, bạn sẽ thua khi chạm vật cản.
+<h4>Điều khiển</h4>
+<dl>
+<dt>Nhảy</dt><dd>Chạm màn hình hoặc nhấn <strong>Space</strong>, <strong>↑</strong> hay <strong>W</strong>.</dd>
+<dt>Nhảy đôi</dt><dd>Nhấn lần nữa khi nhân vật gần đạt độ cao tối đa.</dd>
+<dt>Kỹ năng</dt><dd>Nhấn <strong>E</strong> hoặc chạm nút kỹ năng bên dưới. Chờ hiện “Sẵn sàng” để dùng lại.</dd>
+<dt>Tạm dừng</dt><dd>Bấm <strong>Ⅱ</strong>, <strong>P</strong> hoặc <strong>Esc</strong>. Chọn <strong>Tiếp tục</strong> để chạy tiếp.</dd>
+</dl>
+<div id="powerTip"><img alt=""><div><strong></strong><br><span></span></div></div>
+<h4>Đi theo đường sao</h4>
+<div id="examples">
+<article><svg viewBox="0 0 144 72" aria-hidden="true"><path fill="#fff3dd" stroke="#341633" stroke-width="2" d="M61 72l10-27 11 27Z"/><path d="M22 58Q70 -12 126 58"/></svg><strong>Nhảy qua</strong><span>Gai, gỗ, xương rồng, đá, băng, lửa và cưa.</span></article>
+<article><svg viewBox="0 0 144 72" aria-hidden="true"><path fill="#291837" d="M56 19l9 4 2-9 5 6 6-6 2 9 12-4-6 14-6-3-8 8-8-8-5 3Z"/><path fill="#fff65c" d="M68 25h3v3h-3zm7 0h3v3h-3z"/><path d="M22 58H126"/></svg><strong>Chạy dưới dơi</strong><span>Giữ chân trên mặt đất khi dơi bay qua.</span></article>
+<article><svg viewBox="0 0 144 72" aria-hidden="true"><path fill="#fb246a" d="M83 27h9v45h-9Z"/><path fill="#fff9c2" d="M86 27h3v45h-3Z"/><path fill="#321638" d="M79 26h17v6H79zm0 40h17v6H79z"/><path d="M22 58Q34 31 50 33Q86 -23 129 58"/></svg><strong>Nhảy đôi</strong><span>Bật lần hai trước khi tới cột laser.</span></article>
+</div>
+<h4>Qua chặng</h4>
+Khi thanh tiến trình đầy, bản đồ tự đổi. Tốc độ tăng dần, vật cản gần nhau hơn. Từ chặng 7, vật cản của nhiều bản đồ xuất hiện cùng nhau.
+<button id="done">Đã hiểu</button>
+</dialog>
 <footer><span class="keys"><kbd>SPACE</kbd> &nbsp; hoặc &nbsp; <kbd>↑</kbd> &nbsp; Nhảy &nbsp; · &nbsp; Nhấn hai lần để nhảy đôi</span><span class="touch">Chạm để nhảy · Chạm hai lần để nhảy đôi</span>
 <small lang="en">Designed &amp; Developed by <strong>Trần Bảo Duy</strong></small>
 </footer>
@@ -146,6 +197,6 @@ p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#f
 <script src="animals.js"></script>
 <script src="worlds.js"></script>
 <script src="powers.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>
