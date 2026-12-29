@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#30204e">
-<title>Fox Rush • Cuộc đua hoàng hôn</title>
+<title>Zodiac Rush • Đường đua 12 con giáp</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#241738;color:#fff5da;font: bold 16px Arial,sans-serif;user-select:none;touch-action:none}
@@ -33,6 +33,47 @@ footer{flex-direction:column;bottom:2%;gap:clamp(8px,1.7vh,18px)}
 footer small{font:normal clamp(12px,1.6vh,16px) Arial,sans-serif;color:#dcc8ec}
 footer strong{color:#ffd579}
 @media(max-height:460px){footer{gap:6px}footer small{font-size:11px}}
+
+h1{width:min(93vw,116vh,950px)}
+.actions{display:flex;justify-content:center;align-items:center;gap:14px;pointer-events:auto;width:fit-content;margin:auto}
+#start{margin:0}
+#choose{width:auto;height:clamp(45px,7vh,68px);padding:0 14px;gap:9px;box-shadow:0 6px #231332;font:700 16px Arial}
+#choose img{width:42px}
+img{image-rendering:pixelated}
+#choose span{text-align:left}
+#choose span::before{display:block;content:"CHỌN CON GIÁP";letter-spacing:1px;color:#ffda76;font-size:10px;margin-bottom:2px}
+#choose b{color:#ffd463}
+dialog{width:min(94vw,900px);max-height:94dvh;border-radius:22px;border:2px solid #ab83c2;background:linear-gradient(#42295b,#241738);padding:clamp(12px,3vw,28px);color:inherit;box-shadow:0 6px #1e1032;touch-action:pan-y;overscroll-behavior:contain}
+dialog::backdrop{background:#1a0d32ac;backdrop-filter:blur(5px)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+h3{font-size:clamp(20px,3vw,30px);margin:0;color:#ffe6a7}
+#close{height:36px;width:36px}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+#grid button{position:relative;flex-direction:column;gap:4px;font:700 16px Arial;width:100%;height:auto;padding:10px 0;background:linear-gradient(#604378,#392755);border-color:#805f99}
+#grid img{width:min(100%,100px,15vh)}
+#grid small{font:700 12px monospace;color:#ffda76}
+#grid [aria-pressed=true]{border-color:#ffd463;background:linear-gradient(#af6646,#6a354a)}
+#grid [aria-pressed=true]::after{content:'✓';position:absolute;right:5px;top:3px;color:#ffdf6f}
+#grid button:hover img,#grid button:focus-visible img{transform:translateY(-4px)}
+@media(max-width:700px) and (orientation:portrait){
+ #grid{grid-template-columns:repeat(3,1fr);gap:9px}
+ #grid img{width:min(22vw,10vh)}
+ #grid button{font-size:14px;padding:6px 0}
+}
+@media(max-width:540px){
+ .actions{flex-direction:column;gap:14px}
+ #choose{height:44px}
+ #start{height:48px}
+}
+@media(max-height:490px){
+ dialog{padding:10px}
+ .top{margin-bottom:6px}
+ #grid{gap:7px}
+ #grid button{font-size:13px;padding:3px 0}
+ #grid img{width:min(12vw,16vh)}
+ #choose,#start{padding:0 10px;font-size:14px}
+ .actions{flex-direction:row}
+}
 </style>
 </head>
 <body>
@@ -49,14 +90,22 @@ footer strong{color:#ffd579}
 </aside>
 </header>
 <section>
-<h1 aria-label="Fox Rush"></h1><h2 hidden></h2>
+<h1 aria-label="Zodiac Rush"></h1><h2 hidden></h2>
 <p>Nhảy qua gai, gom sao vàng!</p>
+<div class="actions">
+<button id="choose" aria-haspopup="dialog"><img alt=""><span></span><b>▾</b></button>
 <button id="start"><svg viewBox="0 0 24 24"><path d="M5 2v20l16-10z"/></svg><span>CHƠI NGAY</span></button>
+</div>
 </section>
+<dialog aria-labelledby="pickerTitle">
+<div class="top"><h3 id="pickerTitle">Chọn con giáp</h3><button id="close" aria-label="Đóng">×</button></div>
+<div id="grid"></div>
+</dialog>
 <footer><span class="keys"><kbd>SPACE</kbd> &nbsp; hoặc &nbsp; <kbd>↑</kbd> &nbsp; Nhảy &nbsp; · &nbsp; Nhấn hai lần để nhảy đôi</span><span class="touch">Chạm để nhảy · Chạm hai lần để nhảy đôi</span>
 <small lang="en">Designed &amp; Developed by <strong>Trần Bảo Duy</strong></small>
 </footer>
 </main>
-<script src="game.js"></script>
+<script src="animals.js"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

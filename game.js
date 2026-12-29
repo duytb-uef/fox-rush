@@ -1,14 +1,15 @@
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d')
-const letters={F:[31,31,24,30,24,24,24],O:[14,31,25,25,25,31,14],X:[27,27,14,4,14,27,27],R:[30,27,27,30,28,30,27],U:[27,27,27,27,27,27,14],S:[15,24,24,14,3,3,30],H:[27,27,27,31,27,27,27]}
+const letters={Z:[31,31,3,6,12,31,31],D:[30,27,27,27,27,27,30],I:[31,31,4,4,4,31,31],A:[14,27,27,31,27,27,27],C:[15,31,24,24,24,31,15],O:[14,31,25,25,25,31,14],X:[27,27,14,4,14,27,27],R:[30,27,27,30,28,30,27],U:[27,27,27,27,27,27,14],S:[15,24,24,14,3,3,30],H:[27,27,27,31,27,27,27]}
 let paths=['','']
-;[...'FOXRUSH'].forEach((ch,i)=>letters[ch].forEach((row,y)=>{
- for(let j=0;j<5;j++)if(row&(16>>j))paths[+(i>=3)]+='M'+(i*6+j+(i>=3?2:0))+' '+y+'h1v1h-1Z'
+;[...'ZODIACRUSH'].forEach((ch,i)=>letters[ch].forEach((row,y)=>{
+ for(let j=0;j<5;j++)if(row&(16>>j))paths[+(i>=6)]+='M'+(i*6+j+(i>=6?2:0))+' '+y+'h1v1h-1Z'
 }))
-$('h1').innerHTML='<svg viewBox="-2 -1 48 10"><defs>'+['#fffce4,#ffd991','#ffb632,#ff5727'].map((pair,i)=>'<linearGradient id="g'+i+'" x2="0" y2="1">'+pair.split(',').map((col,k)=>'<stop offset="'+k+'" stop-color="'+col+'"/>').join('')+'</linearGradient>').join('')+'</defs><g transform="translate(1 0) skewX(-8)">'+[1,0].map(y=>paths.map((d,i)=>'<path transform="translate(0 '+y+')" d="'+d+'" stroke="#351736" stroke-width="1.1" paint-order="stroke" fill="'+(y?'#a24239':'url(#g'+i+')')+'"/>').join('')).join('')+'</g></svg>'
+$('h1').innerHTML='<svg viewBox="-2 -1 66 10"><defs>'+['#fffce4,#ffd991','#ffb632,#ff5727'].map((pair,i)=>'<linearGradient id="g'+i+'" x2="0" y2="1">'+pair.split(',').map((col,k)=>'<stop offset="'+k+'" stop-color="'+col+'"/>').join('')+'</linearGradient>').join('')+'</defs><g transform="translate(1 0) skewX(-8)">'+[1,0].map(y=>paths.map((d,i)=>'<path transform="translate(0 '+y+')" d="'+d+'" stroke="#351736" stroke-width="1.1" paint-order="stroke" fill="'+(y?'#a24239':'url(#g'+i+')')+'"/>').join('')).join('')+'</g></svg>'
 let W,H,G,X,sky
 function resize(){
  W=canvas.width=Math.max(240,Math.round(270*innerWidth/innerHeight))
  H=canvas.height=Math.max(270,Math.round(W*innerHeight/innerWidth))
+ c.imageSmoothingEnabled=false
  G=Math.floor(H*.815);X=Math.floor(Math.min(W*.19,100))
  sky=c.createLinearGradient(0,0,0,G)
  ;['#47377e','#9965b0','#ed889b','#ffb477','#ffe38b'].forEach((v,i)=>sky.addColorStop(i/4,v))
@@ -60,31 +61,8 @@ function forest(){
   if(rand(n)>.44){box(x,G-3,2,3,'#ffda5c');box(x+3,G-2,2,2,'#ffda5c')}
  }
 }
-const fox=[
-'                 #    #  ',
-'                #o#  #o# ',
-'                #op##po# ',
-' #             #ooooooo# ',
-' #w#           #ooooooo# ',
-' #www##       #ooo#woo## ',
-' #wwwwo###    #ooo#wwww##',
-'  #wwooooo####ooooowwww# ',
-'  #wooooooooooooowwwww#  ',
-'   ##ooorooooooowwww##   ',
-'     ###rooooooowww#     ',
-'        #roorrrwww#      ',
-'         #########       ']
 function sprite(rows,x,y,s,palette){
  rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(palette[row[i]])box(x+i*s,y+j*s,s,s,palette[row[i]])})
-}
-function drawFox(){
- let run=mode==='run',step=Math.sin(time*21),b=G-Math.round(height),y=b-30+(run?Math.round(Math.abs(step)*2):Math.round(Math.sin(time*4)))
- box(X-18,G-1,39,2,'#763b52')
- for(let k of [-1,1]){
-  let x=X+k*(height?12:run?8+step*5:7)
-  box(x-3,y+22,6,b-y-22,'#351936');box(x-1,y+23,3,4,'#db5021')
- }
- sprite(fox,X-27,y,2,{'#':'#351936',o:'#ff7524',r:'#c44227',w:'#fff3cd',p:'#802239'})
 }
 function star(x,y){
  sprite(['    a    ','   aba   ','aaabbbaaa','abbbbbcba',' abcccba ','  abcba  ',' abbabba ',' aba aba ',' a     a '],x-9,y-9,2,{a:'#b54b2c',b:'#ffda25',c:'#fff8ae'})
@@ -115,17 +93,50 @@ function change(state){
  mode=state
  $('section').hidden=state==='run';$('#pause').disabled=state!=='run'
  $('footer').hidden=state==='run'
+ $('#choose').hidden=state==='pause'
  if(state==='run')return
  $('h1').hidden=true;$('h2').hidden=false
  $('h2').textContent=state==='pause'?'TẠM DỪNG':points>best?'KỶ LỤC MỚI!':'HẾT LƯỢT'
  $('p').textContent=points+' điểm · '+stars+' sao vàng'
  $('#start span').textContent=state==='pause'?'TIẾP TỤC':'CHƠI LẠI'
  if(state==='over'){
+  records[selected]=Math.max(records[selected]||0,points)
+  try{localStorage.zodiacRecords=JSON.stringify(records)}catch{}
   best=Math.max(best,points);hud();try{localStorage.foxBest=best}catch{}
   beep(280,55,.45)
  }
 }
+const picker=$('dialog')
+function showAnimal(){
+ $('#choose img').src=frames[selected][0].toDataURL()
+ $('#choose span').textContent=animals[selected].slice(0,2).join(' · ')
+ $('#choose').setAttribute('aria-label','Chọn con giáp, hiện tại là '+animals[selected].slice(0,2).join(' '))
+}
+showAnimal()
+animals.forEach(([name,kind],id)=>{
+ const card=document.createElement('button')
+ card.innerHTML='<img alt="" src="'+frames[id][0].toDataURL()+'"><span>'+name+' · '+kind+'</span><small></small>'
+ card.onclick=()=>{
+  selected=id
+  try{localStorage.zodiac=selected}catch{}
+  showAnimal();picker.close();$('#start').focus();beep(450,880,.16)
+ }
+ $('#grid').append(card)
+})
+$('#choose').onclick=()=>{
+ const cards=$('#grid').children
+ Array.from(cards).forEach((card,i)=>{
+  card.setAttribute('aria-pressed',String(i===selected))
+  card.querySelector('small').textContent='★ '+fmt(records[i]||0)
+  card.title='Kỷ lục cá nhân của '+animals[i][1]
+ })
+ picker.showModal()
+ cards[selected].focus()
+}
+$('#close').onclick=()=>picker.close()
+
 function start(){
+ document.activeElement.blur()
  if(mode!=='pause'){
   height=vy=jumps=points=stars=dist=0;items=[];dust=[];next=220;hud()
  }
@@ -142,6 +153,8 @@ $('#start').onclick=start
 $('#pause').onclick=()=>change('pause')
 $('main').onpointerdown=e=>{if(!e.target.closest('button')&&e.button===0)jump()}
 onkeydown=e=>{
+ if(picker.open)return
+ if(e.code==='Space'&&e.target.closest('#choose,#sound,#pause'))return
  if(['Space','ArrowUp','KeyW','Enter','Escape','KeyP'].includes(e.code)){
   if(e.code==='Enter'&&e.target.closest('button'))return
   e.preventDefault();if(e.repeat)return
@@ -192,7 +205,7 @@ function frame(now){
   if(o.h)star(x,G-o.h);else spike(x)
  }
  for(let p of dust)box(p.x,p.y,2,2,p.col)
- drawFox();requestAnimationFrame(frame)
+ drawAnimal();requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
 
