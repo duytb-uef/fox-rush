@@ -74,6 +74,28 @@ h3{font-size:clamp(20px,3vw,30px);margin:0;color:#ffe6a7}
  #choose,#start{padding:0 10px;font-size:14px}
  .actions{flex-direction:row}
 }
+
+#skill{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:218px;height:clamp(46px,12vh,64px);border-color:var(--tone);justify-content:flex-start;padding:0 14px 4px;overflow:hidden;text-align:left;font:700 16px Arial}
+#skill:after{content:'';position:absolute;bottom:0;left:0;height:4px;width:var(--fill);background:var(--tone)}
+#skill kbd{color:var(--tone);border-color:currentColor}
+#status{display:block;color:var(--tone);font:700 12px monospace;margin-top:2px}
+#skill[aria-disabled=true]{cursor:default}
+#grid em{color:#a8f4ff;font:700 13px Arial}
+#grid i{font:normal 12px/1.25 Arial;color:#f8eaff;padding:0 4px}
+#grid img{width:min(76px,11vh)}
+#grid button{justify-content:flex-start}
+#grid small{margin-top:auto}
+dialog{width:min(96vw,1060px)}
+@media(max-width:850px){#grid{grid-template-columns:repeat(3,1fr);gap:8px}#grid img{width:min(15vw,8vh)}#grid i{font-size:11px}#grid button{font-size:13px;padding:5px 0}#grid em{font-size:12px}}
+@media(max-height:450px){#skill{bottom:1%;height:42px;font-size:14px}}
+@media(pointer:coarse){#skill kbd{font-size:0}#skill kbd:after{content:'⚡';font-size:16px}}
+@media(max-width:540px){
+ dialog{padding:10px}
+ .top{margin-bottom:8px}
+ #grid img{width:min(14vw,6.5vh)}
+ #grid button{gap:3px}
+ #grid i{line-height:1.15}
+}
 </style>
 </head>
 <body>
@@ -89,6 +111,7 @@ h3{font-size:clamp(20px,3vw,30px);margin:0;color:#ffe6a7}
 <button id="pause" disabled aria-label="Tạm dừng"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
 </aside>
 </header>
+<button hidden id="skill"><kbd>E</kbd><span><b id="skillName"></b><small id="status"></small></span></button>
 <section>
 <h1 aria-label="Zodiac Rush"></h1><h2 hidden></h2>
 <p>Nhảy qua gai, gom sao vàng!</p>
@@ -106,6 +129,7 @@ h3{font-size:clamp(20px,3vw,30px);margin:0;color:#ffe6a7}
 </footer>
 </main>
 <script src="animals.js"></script>
-<script src="game.js?v=2"></script>
+<script src="powers.js"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>
