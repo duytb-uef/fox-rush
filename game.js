@@ -113,7 +113,7 @@ $('#help').onclick=()=>{
  const [name,desc,duration,delay]=powers[selected]
  $('#powerTip img').src=frames[selected][0].toDataURL()
  $('#powerTip strong').textContent=animals[selected][1]+' · '+name
- $('#powerTip span').textContent=desc+(duration?' trong '+duration.toLocaleString('vi-VN')+' giây':'')+'. Hồi sau '+delay+' giây.'
+ $('#powerTip span').textContent=desc+(durationText(duration)?' trong '+durationText(duration):'')+'. Hồi '+delay+' giây sau khi '+(selected===1?'khiên vỡ.':duration?'hết hiệu lực.':'kích hoạt.')
  guide.showModal()
  guide.scrollTop=0
 }
@@ -130,7 +130,7 @@ function showAnimal(){
 showAnimal();trackHUD()
 animals.forEach(([name,kind],id)=>{
  const card=document.createElement('button')
- card.innerHTML='<img alt="" src="'+frames[id][0].toDataURL()+'"><span>'+name+' · '+kind+'</span><em>'+powers[id][0]+'</em><i>'+powers[id][1]+(powers[id][2]?' · '+powers[id][2]+'s':'')+'</i><small></small>'
+ card.innerHTML='<img alt="" src="'+frames[id][0].toDataURL()+'"><span>'+name+' · '+kind+'</span><em>'+powers[id][0]+'</em><i>'+powers[id][1]+(durationText(powers[id][2])?' · '+durationText(powers[id][2]):'')+'</i><small></small>'
  card.onclick=()=>{
   selected=id
   try{localStorage.zodiac=selected}catch{}
@@ -153,7 +153,7 @@ $('#close').onclick=()=>picker.close()
 function start(){
  document.activeElement.blur()
  if(mode!=='pause'){
-  active=cooldown=flash=bonus=0;skillHUD()
+  autoLaser=null;clones=active=cooldown=flash=bonus=0;skillHUD()
   height=vy=jumps=points=stars=dist=0;items=[];dust=[];next=220;hud()
  }
  change('run');beep(420,800,.18)
@@ -204,14 +204,21 @@ function spawnGroup(){
 function update(dt){
  tickPower(dt)
  let speed=pace(dist)
- const velocity=speed*(using(3)?.55:using(6)?2:1)
+ const velocity=speed*(using(6)?2:1)
+ if(using(3))dt*=.55
  dist+=velocity*dt
  if(stage!==Math.floor(dist/stretch))trackHUD()
  else track.style.setProperty('--progress',(dist%stretch/stretch*100)+'%')
- if(using(10)){
+ if(using(10)&&!height){
   const ahead=items.find(o=>!o.taken&&!o.h&&o.kind!=='bat'&&o.at>=dist&&o.at-dist<velocity*(o.kind==='laser'?.66:.38))
-  if(ahead&&(!height||(ahead.kind==='laser'&&ahead.at-dist<velocity*.4&&jumps===1&&vy<78)))jump()
+  if(ahead){
+   if(ahead.kind==='laser')autoLaser=ahead
+   jump()
+  }
  }
+ // Hoàn tất cú nhảy đôi đã bắt đầu, kể cả khi kỹ năng vừa hết hạn.
+ if(autoLaser&&(autoLaser.taken||autoLaser.at<dist||jumps>=2))autoLaser=null
+ if(autoLaser&&vy<78&&jumps===1){jump();autoLaser=null}
  if(using(4)){
   height+=(44-height)*Math.min(1,dt*14);vy=0;jumps=0
  }else{vy-=580*dt;height+=vy*dt}
@@ -222,23 +229,21 @@ function update(dt){
   if(o.taken)continue
   let d=o.at-dist
   if((using(6)||using(4))&&!o.h&&Math.abs(d)<24){o.taken=true;burst(X+d,G-9,'#ff925c');continue}
-  if(using(5)&&!o.h&&d<115&&d>-16){o.h=16;burst(X+d,G-14,'#bdff5b')}
+  if(using(5)&&!o.h&&d<115&&d>=-24){o.h=16;burst(X+d,G-14,'#bdff5b')}
   if(o.h){
-   if(using(0)&&Math.abs(d)<100){
-    o.h+=(height+15-o.h)*dt*12
-    o.at-=d*dt*6
+   const magnet=using(0)&&Math.abs(d)<85
+   if(magnet){
+    o.h+=(height+15-o.h)*dt*14
+    o.at-=d*dt*5
    }
-   if(Math.abs(d)<23&&(Math.abs(o.h-height-15)<22||(using(8)&&Math.abs(o.h-76)<30))){
+   if((magnet&&Math.abs(d)<25)||(Math.abs(d)<23&&Math.abs(o.h-height-15)<22)){
     if(using(11))bonus+=10
     o.taken=true;stars++;burst(X+d,G-o.h,'#fff167');beep(950,1550,.12)
    }
   }else{
    const [bottom,top,radius]=obstacle(o)
    if(Math.abs(d)>=radius||height>=top||height+26<=bottom)continue
-   if(using(1)){
-    finishPower();burst(X,G-16,'#97eaff');beep(640,130,.2)
-    for(const spike of items)if(!spike.h&&Math.abs(spike.at-dist)<60)spike.taken=true
-   }else{change('over');return}
+   if(!absorbHit()){change('over');return}
   }
  }
  let n=Math.floor(dist/10)+stars*10+bonus
@@ -249,7 +254,7 @@ function update(dt){
 let last=performance.now()
 function frame(now){
  let dt=Math.min(.05,(now-last)/1000);last=now
- if(mode==='run'||mode==='home')time+=dt
+ if(mode==='run'||mode==='home')time+=dt*(mode==='run'&&using(3)?.55:1)
  if(mode==='run')update(dt)
  landscape(zoneId())
  if(mode==='home'){

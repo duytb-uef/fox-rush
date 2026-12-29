@@ -1,47 +1,86 @@
 // Tên, hiệu ứng, thời gian tác dụng, thời gian hồi sau khi kết thúc, màu
 const powers=[
- ['Nam châm','Hút sao ở mọi độ cao',5,7,'#ff98ca'],
- ['Giáp sắt','Đỡ một lần va chạm',8,8,'#97eaff'],
+ ['Nam châm','Hút sao gần bạn ở mọi độ cao',5,7,'#ff98ca'],
+ ['Giáp sắt','Giữ khiên đến khi đỡ 1 lần va chạm',Infinity,6,'#97eaff'],
  ['Hổ gầm','Phá vật cản phía trước',0,8,'#ffac43'],
- ['Mắt đêm','Làm chậm đường chạy 45%',5,6,'#bbafff'],
+ ['Mắt đêm','Làm chậm cả đường chạy và cú nhảy 45%',5,6,'#bbafff'],
  ['Đằng vân','Bay xuyên vật cản',3,8,'#69ffe1'],
  ['Lột xác','Biến vật cản thành sao',3,9,'#bdff5b'],
  ['Phi nước đại','Tăng gấp đôi tốc độ, xuyên vật cản',2.5,9,'#ff925c'],
  ['Nhảy núi','Nhảy tối đa ba lần liên tiếp',7,5,'#fff1ad'],
- ['Phân thân','Bóng khỉ nhặt sao ở tầng cao',6,7,'#ffc079'],
- ['Bình minh','Gọi thêm 8 sao trên đường',0,12,'#ffed65'],
- ['Đánh hơi','Tự nhảy qua vật cản',5,9,'#89e9ff'],
+ ['Phân thân','2 phân thân, mỗi bóng đỡ 1 lần va chạm',10,15,'#ffc079'],
+ ['Bình minh','Gọi 8 sao dọc lối an toàn',0,12,'#ffed65'],
+ ['Đánh hơi','Tự nhảy và chạy dưới dơi',5,9,'#89e9ff'],
  ['Phát tài','Gấp đôi điểm mỗi sao',6,6,'#ff94bd']
 ]
+let clones=0,autoLaser=null
 let active=0,cooldown=0,bonus=0,flash=0
 const skillButton=document.querySelector('#skill')
 const using=id=>selected===id&&active>0
+function durationText(duration){
+ return duration&&Number.isFinite(duration)?duration.toLocaleString('vi-VN')+' giây':''
+}
 function skillHUD(){
  const [name,,duration,delay,color]=powers[selected]
- const label=active>0?'Đang dùng · '+active.toFixed(1)+'s':cooldown>0?'Hồi · '+cooldown.toFixed(1)+'s':'Sẵn sàng'
+ const seconds=n=>(Math.ceil(n*10)/10).toFixed(1)+'s'
+ let label=cooldown>0?'Hồi · '+seconds(cooldown):'Sẵn sàng'
+ if(active)label=using(1)?'Đang bảo vệ':(using(8)?clones+' bóng':'Đang dùng')+' · '+seconds(active)
  if(skillButton.dataset.status!==label){
   skillButton.dataset.status=label
   $('#status').textContent=label
  }
- $('#skillName').textContent===name||($('#skillName').textContent=name)
+ if($('#skillName').textContent!==name)$('#skillName').textContent=name
  skillButton.style.setProperty('--tone',color)
- skillButton.style.setProperty('--fill',(active?active/duration:1-cooldown/delay)*100+'%')
+ skillButton.style.setProperty('--fill',(using(1)?1:active?active/duration:1-cooldown/delay)*100+'%')
  skillButton.setAttribute('aria-disabled',String(active+cooldown>0))
 }
 function finishPower(){
- active=0;cooldown=powers[selected][3]
+ // Không buộc người chơi phản ứng ngay khi vừa hết bay hoặc tăng tốc.
+ if(selected===4||selected===6){
+  const reach=pace(dist)*.45
+  for(const o of items)if(!o.h&&!o.taken&&o.at-dist>=-24&&o.at-dist<reach){
+   o.taken=true;burst(X+o.at-dist,G-12,powers[selected][4])
+  }
+ }
+ clones=0;active=0;cooldown=powers[selected][3]
+}
+function absorbHit(){
+ if(!using(1)&&!using(8))return false
+ // Một cụm gai chỉ tính là một lần va chạm.
+ for(const hazard of items)if(!hazard.h&&Math.abs(hazard.at-dist)<60)hazard.taken=true
+ burst(X,G-height-16,powers[selected][4]);beep(640,130,.2)
+ if(using(8))clones--
+ if(using(1)||clones===0)finishPower()
+ skillHUD()
+ return true
+}
+function sunrise(){
+ // Đặt sao cùng độ cao với đường sao của từng cụm, kể cả cụm chưa vào màn hình.
+ while(next<dist+280)spawnGroup()
+ for(let i=0;i<8;i++){
+  const at=dist+35+i*28
+  let h=16
+  for(const o of items){
+   if(o.h||o.taken||o.kind==='bat')continue
+   const gap=Math.abs(at-o.at)
+   const laser=o.kind==='laser'
+   if(gap<pace(at)*(laser?.56:.38))h=Math.max(h,Math.round((laser?108:66)-gap/pace(at)*75))
+  }
+  items.push({at,h,dawn:true})
+ }
 }
 function activate(){
  if(mode!=='run'||active||cooldown)return
  const [,,duration,,color]=powers[selected]
  active=duration;flash=.42
+ if(selected===8)clones=2
  if(selected===2){
   while(next<dist+340)spawnGroup()
   for(const o of items)if(!o.h&&o.at-dist>=-24&&o.at-dist<340){
    o.taken=true;burst(X+o.at-dist,G-10,color)
   }
  }
- if(selected===9)for(let i=0;i<8;i++)items.push({at:dist+35+i*28,h:18})
+ if(selected===9)sunrise()
  if(!duration)finishPower()
  burst(X,G-height-14,color);beep(330+selected*20,1150,.25)
  skillHUD()
@@ -69,8 +108,12 @@ function drawPower(){
  }
  if(active){
   if(using(8)){
-   c.globalAlpha=.78
-   c.drawImage(frames[8][Math.floor(time*13)%4],X-22,G-96,44,36)
+   for(let i=1;i<=clones;i++){
+    c.globalAlpha=.92-i*.15
+    const x=X-18-i*17,y=G-37-height-i*12+Math.sin(time*7-i)*3
+    c.drawImage(frames[8][Math.floor(time*13+i)%4],x,y,32,26)
+   }
+   c.globalAlpha=1
   }
   if(using(3))box(0,0,W,H,'#40279442')
   if(using(1)){
