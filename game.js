@@ -90,7 +90,7 @@ function beep(freq,end,duration){
 }
 $('#sound').onclick=()=>{muted=!muted;soundIcon();try{localStorage.foxMute=muted}catch{}beep(600,900,.13)}
 function change(state){
- mode=state;trackHUD()
+ mode=state;trackHUD();syncChain()
  $('#help').hidden=state==='run'
  skillButton.hidden=state!=="run"
  $('section').hidden=state==='run';$('#pause').disabled=state!=='run'

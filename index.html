@@ -142,6 +142,17 @@ p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#f
 #skill{width:min(260px,94vw);white-space:nowrap}
 #skillName{font-size:15px}
 @media(max-height:450px){#skillName{font-size:14px}}
+#chain{position:absolute;top:calc(4% + 60px);left:3%;pointer-events:none;transform:skew(-8deg);color:var(--fire);filter:drop-shadow(0 3px #251333)}
+#chain div{display:flex;align-items:center;gap:7px;padding:4px 12px 6px 6px;border:2px solid currentColor;border-radius:9px;background:linear-gradient(110deg,#261535 60%,var(--ember));box-shadow:inset 0 -3px #240e3888}
+#chain svg{width:32px;height:37px}
+#chain b{font:900 13px Arial;letter-spacing:1px;color:#fff5d4}
+#chain strong{font:900 28px Arial;line-height:1;text-shadow:2px 2px #29102b}
+#chain i{display:flex;gap:3px;margin-top:4px}
+#chain u{flex:1;height:4px;background:#745378;border-radius:2px}
+#chain .lit{background:var(--fire);box-shadow:0 0 6px currentColor}
+#chain output{position:absolute;left:100%;padding-left:9px;top:4px;font:900 27px Arial;-webkit-text-stroke:3px #2d173d;paint-order:stroke;white-space:nowrap}
+@media(max-width:760px){#chain{top:calc(4% + 96px);transform-origin:top left}}
+@media(max-height:500px){#chain{top:calc(4% + 53px);scale:.72;transform-origin:top left}}
 </style>
 </head>
 <body>
@@ -158,6 +169,10 @@ p{width:fit-content;max-width:92%;padding:4px 12px;background:#291538db;color:#f
 <button id="pause" disabled aria-label="Tạm dừng"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
 </aside>
 </header>
+<div id="chain" hidden>
+<div><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M11 0h4v4h3v7h3V8h2v15h-3v3H5v-3H2V12h3v4h3V8h3Z"/><path fill="#fff5cf" d="M12 12h3v5h3v7h-3v2H9v-2H7v-5h3v2h2Z"/></svg>
+<b>COMBO<i><u></u><u></u><u></u><u></u></i></b><strong></strong></div><output></output>
+</div>
 <button id="track" title="Đổi bản đồ xuất phát"><span></span></button>
 <button hidden id="skill"><kbd>E</kbd><span><b id="skillName"></b><small id="status"></small></span></button>
 <section>
@@ -199,7 +214,7 @@ Khi thanh tiến trình đầy, bản đồ tự đổi. Tốc độ tăng dần
 </main>
 <script src="animals.js?v=7"></script>
 <script src="worlds.js"></script>
-<script src="powers.js?v=7"></script>
-<script src="game.js?v=7"></script>
+<script src="powers.js?v=8"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>

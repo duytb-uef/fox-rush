@@ -40,6 +40,50 @@ function skillHUD(){
  skillButton.style.setProperty('--fill',(using(1)?1:active?active/duration:1-cooldown/delay)*100+'%')
  skillButton.setAttribute('aria-disabled',String(active+cooldown>0))
 }
+const chain=document.querySelector('#chain')
+const fireTiers=[['#6ffaff','#1766ac'],['#ffea57','#d67615'],['#ff9041','#d42a27'],['#ff68cc','#9927b4']]
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let impactX=0,impactY=0
+function syncChain(){
+ chain.hidden=mode!=='run'||selected!==7||!combo
+ if(chain.hidden)return
+ const [fire,ember]=fireTiers[Math.min(4,combo)-1]
+ chain.style.setProperty('--fire',fire)
+ chain.style.setProperty('--ember',ember)
+ chain.querySelector('strong').textContent=combo
+ chain.querySelectorAll('u').forEach((bar,i)=>bar.classList.toggle('lit',i<combo))
+}
+function celebrate(target){
+ impactX=X+target.at-dist
+ impactY=G-height-14
+ syncChain()
+ const points=chain.querySelector('output')
+ points.textContent='+'+hitReward
+ if(reducedMotion.matches)return
+ for(const el of [points,chain.firstElementChild])el.getAnimations().forEach(a=>a.cancel())
+ chain.firstElementChild.animate([{transform:'scale(.86)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'})
+ points.animate([{opacity:0,transform:'translateY(14px) scale(.65)'},{opacity:1,transform:'scale(1.18)',offset:.18},{opacity:1,transform:'translateY(-3px)',offset:.7},{opacity:0,transform:'translateY(-18px)'}],{duration:920,fill:'forwards'})
+}
+function comboFX(){
+ const tier=Math.min(combo,4),[fire,ember]=fireTiers[tier-1]
+ if(reducedMotion.matches)return
+ // Vệt lửa phía sau, không phủ đường chạy phía trước.
+ for(let i=0;i<3+tier;i++){
+  const length=7+tier*3+Math.floor(4*Math.sin(time*31+i*3))
+  box(X-12-length,G-height-9-i*2,length,2,i%2?ember:fire)
+ }
+ if(!hitFlash)return
+ const t=1-hitFlash/.65
+ c.save()
+ c.globalAlpha=(1-t)**1.5
+ for(let i=0;i<8+tier*3;i++){
+  const a=i*2.4,r=(12+tier*4+i%4*5)*(1-(1-t)**3)
+  const x=impactX+Math.cos(a)*r-t*14,y=impactY+Math.sin(a)*r-22*t+32*t*t
+  box(x,y,3,3,i%3?fire:'#fff9cb')
+  if(i%4===0){box(x-2,y+1,7,1,fire);box(x+1,y-2,1,7,fire)}
+ }
+ c.restore()
+}
 function headbutt(target){
  // Gai cùng cụm vỡ trong một đòn, mỗi gai nhận cùng mức điểm.
  combo++
@@ -54,13 +98,14 @@ function headbutt(target){
  }
  bonus+=hitReward
  active=0
+ celebrate(target)
  hitFlash=.65
  flash=.18
  beep(340,800+100*Math.min(combo,4),.2)
  skillHUD()
 }
 function finishPower(){
- if(selected===7)combo=0
+ if(selected===7){combo=0;hitFlash=0;syncChain()}
  // Không buộc người chơi phản ứng ngay khi vừa hết bay hoặc tăng tốc.
  if(selected===4||selected===6){
   const reach=pace(dist)*.45
@@ -126,15 +171,11 @@ function tickPower(dt){
  skillHUD()
 }
 function drawPower(){
- if(mode!=='run'||(!active&&!flash&&!hitFlash))return
+ if(mode!=='run')return
+ if(selected===7&&combo)comboFX()
+ if(!active&&!flash)return
  const color=powers[selected][4],y=G-height-16
  c.save()
- if(hitFlash){
-  c.font='bold 12px monospace';c.textAlign='center'
-  c.lineWidth=3;c.strokeStyle='#321536';c.fillStyle='#ffe479'
-  const text='+'+hitReward,top=y-30-(.65-hitFlash)*24
-  c.strokeText(text,X+12,top);c.fillText(text,X+12,top)
- }
  if(using(7)){
   for(let i=0;i<4;i++)box(X-45+Math.sin(i+time*26)*6,y-9+i*5,22,2,color)
   for(let i=-9;i<=9;i++)box(X+32-Math.abs(i),y+i,3,1,'#fff582')
